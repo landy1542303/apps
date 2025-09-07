@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HERON clients</title>
+  <link rel="icon" href="{% static 'logowhite.png' %}" type="image/png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+
+  <style>
+    body { background-color: #161616; color: #f9f1f1; }
+
+    .header { display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; }
+    .header h1 { font-size:2.2rem; margin:0; }
+    .header img { width:32px; height:32px; vertical-align:middle; margin-right:8px; }
+
+    hr { border:none; border-top:2px solid #d31111; margin:0.5rem 0; }
+
+    #search-input { border:none; border-bottom:2px solid #d31111; border-radius:0; background:transparent; outline:none; box-shadow:none; color:#f9f1f1; }
+    #search-input::placeholder { color:#bbb; }
+
+    .table-wrapper { max-width:70%; margin:auto; }
+
+    #playersTable th, #playersTable td { border:1px solid #d31111; padding:8px; text-align:center; }
+    #playersTable th { background-color:#d31111; color:#f9f1f1; cursor:pointer; }
+    #playersTable tr:nth-child(even) { background-color:#202020; }
+    #playersTable tr:nth-child(odd) { background-color:#2a2a2a; }
+
+    a { color:#f9f1f1; text-decoration:none; }
+    a:hover { color:#d31111; }
+
+    .btn-outline-primary { border-color:#d31111; color:#f9f1f1; }
+    .btn-outline-primary:hover { background-color:#d31111; color:#f9f1f1; }
+
+    .sort-icon { font-size:0.8rem; margin-left:4px; color:#f9f1f1; cursor:pointer; transition: transform 0.2s; }
+    .sort-icon.asc { transform:rotate(180deg); }
+    .sort-icon.desc { transform:rotate(0deg); }
+
+    .filter-select { background-color:#161616; border:1px solid #d31111; color:#f9f1f1; }
+    .filter-select option { background-color:#161616; color:#f9f1f1; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid py-2">
+
+    <!-- Header -->
+    <div class="header">
+      <h1>2025 - CLIENT LIST</h1>
+      <h1>
+        <img src="{% static 'logowhite.png' %}" alt="HERON Logo">
+        HERON TALENT AGENCY
+      </h1>
+    </div>
+    <hr>
+
+    <!-- Search + Filter button -->
+    <div class="d-flex justify-content-end align-items-center gap-3 pe-3 fs-5 mb-3">
+      <input type="text" id="search-input" class="form-control form-control-sm w-auto" placeholder="Search">
+      <button id="toggle-filters" class="btn btn-outline-primary btn-sm">Filters</button>
+    </div>
+
+    <!-- Filters (hidden by default, toggled by button) -->
+    <div id="filters-container" class="d-none mb-3">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <select id="filter-country" class="filter-select form-select form-select-sm w-100">
+            <option value="">All Countries</option>
+            {% for country in filter_countries %}
+              <option value="{{ country|lower }}">{{ country }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <select id="filter-region" class="filter-select form-select form-select-sm w-100">
+            <option value="">All Regions</option>
+            {% for region in filter_regions %}
+              <option value="{{ region|lower }}">{{ region }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <select id="filter-ltr" class="filter-select form-select form-select-sm w-100">
+            <option value="">All LTRs</option>
+            {% for ltr in filter_ltrs %}
+              <option value="{{ ltr|lower }}">{{ ltr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <select id="filter-buyout" class="filter-select form-select form-select-sm w-100">
+            <option value="">All Buyouts</option>
+            {% for b in filter_buyouts %}
+              <option value="{{ b|lower }}">{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Reset Filters Button -->
+      <div class="mt-3">
+        <button id="reset-filters" class="btn btn-sm btn-outline-secondary">Reset Filters</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive table-wrapper">
+      <table id="playersTable" class="table table-dark table-bordered">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th onclick="sortTable(1)">Nickname <span class="sort-icon" id="sort-1">&#x21C5;</span></th>
+            <th onclick="sortTable(2)">Current Team <span class="sort-icon" id="sort-2">&#x21C5;</span></th>
+            <th onclick="sortTable(3)">Region <span class="sort-icon" id="sort-3">&#x21C5;</span></th>
+            <th>Role</th>
+            <th>LoLPros</th>
+            <th>Leaguepedia</th>
+            <th onclick="sortTable(7)">LTR <span class="sort-icon" id="sort-7">&#x21C5;</span></th>
+            <th>Contract Expiration</th>
+            <th>Buyout</th>
+            <th>Age</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for klient in klients %}
+          <tr>
+            <td><span class="fi fi-{{ klient.country|lower }}"></span></td>
+            <td>{{ klient.nickname }}</td>
+            <td>{{ klient.team }}</td>
+            <td>{{ klient.region }}</td>
+            <td>{{ klient.role }}</td>
+            <td>
+              <a href="{{ klient.lolpros }}" target="_blank">
+                <img src="{% static 'lolpros.png' %}" alt="LoLPros" style="width:20px; height:20px;">
+              </a>
+            </td>
+            <td>
+              <a href="{{ klient.leaguepedia }}" target="_blank">
+                <img src="{% static 'leaguepedia.png' %}" alt="Leaguepedia" style="width:20px; height:20px;">
+              </a>
+            </td>
+            <td>{{ klient.ltr.region }}</td>
+            <td>{{ klient.contract_expiration|date:"d/m/Y" }}</td>
+            <td style="background-color: {% if klient.buyout == 'YES' %}green{% else %}red{% endif %}; color: white;">
+              {{ klient.buyout }}
+            </td>
+            <td>{{ klient.vek }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="11" class="text-center">No clients found</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script>
+    const searchInput = document.getElementById("search-input");
+    const filterCountry = document.getElementById("filter-country");
+    const filterRegion = document.getElementById("filter-region");
+    const filterLTR = document.getElementById("filter-ltr");
+    const filterBuyout = document.getElementById("filter-buyout");
+    const filtersContainer = document.getElementById("filters-container");
+    const toggleFiltersBtn = document.getElementById("toggle-filters");
+    const resetFiltersBtn = document.getElementById("reset-filters");
+
+    // Toggle filters container
+    toggleFiltersBtn.addEventListener("click", () => {
+      filtersContainer.classList.toggle("d-none");
+    });
+
+    // Filtering logic
+    function filterTable() {
+      const rows = document.querySelectorAll("#playersTable tbody tr");
+      const countryVal = filterCountry.value.toLowerCase();
+      const regionVal = filterRegion.value.toLowerCase();
+      const ltrVal = filterLTR.value.toLowerCase();
+      const buyoutVal = filterBuyout.value.toLowerCase();
+      const searchVal = searchInput.value.toLowerCase();
+
+      rows.forEach(row => {
+        const country = row.cells[0].innerText.toLowerCase();
+        const region = row.cells[3].innerText.toLowerCase();
+        const ltr = row.cells[7].innerText.toLowerCase();
+        const buyout = row.cells[9].innerText.toLowerCase();
+        const text = row.innerText.toLowerCase();
+
+        const show = (!countryVal || country.includes(countryVal))
+                  && (!regionVal || region.includes(regionVal))
+                  && (!ltrVal || ltr.includes(ltrVal))
+                  && (!buyoutVal || buyout.includes(buyoutVal))
+                  && (!searchVal || text.includes(searchVal));
+
+        row.style.display = show ? "" : "none";
+      });
+    }
+
+    searchInput.addEventListener("keyup", filterTable);
+    filterCountry.addEventListener("change", filterTable);
+    filterRegion.addEventListener("change", filterTable);
+    filterLTR.addEventListener("change", filterTable);
+    filterBuyout.addEventListener("change", filterTable);
+
+    // Reset filters
+    resetFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      filterCountry.value = "";
+      filterRegion.value = "";
+      filterLTR.value = "";
+      filterBuyout.value = "";
+      filterTable();
+    });
+
+    // Sorting function
+    function sortTable(columnIndex) {
+      const table = document.getElementById("playersTable");
+      let rows = Array.from(table.rows).slice(1);
+      let dir = table.dataset.sortDir === "asc" ? "desc" : "asc";
+      table.dataset.sortDir = dir;
+
+      rows.sort((a,b)=>{
+        let x=a.cells[columnIndex].innerText.toLowerCase();
+        let y=b.cells[columnIndex].innerText.toLowerCase();
+        if(x<y) return dir==='asc'?-1:1;
+        if(x>y) return dir==='asc'?1:-1;
+        return 0;
+      });
+
+      rows.forEach(row=>table.tBodies[0].appendChild(row));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+body{
+    background-color: rgb(210, 222, 240);
+    font-family: sans-serif;
+    color: rgb(43, 79, 238);
+    padding: 20px;
+}
+h1{
+    font-weight: 0;
+}
+table{
+margin-left: auto;
+margin-right: auto;
+border: 1px solid rgb(111, 1, 236);
+background-color: white;
+border-collapse: collapse;
+border-spacing: 3px;
+border-radius: 12px;
+}
+td, th {
+    border: 1px solid rgb(218, 213, 230);
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 25px;
+
+}
+a{
+    color: rgb(30, 170, 212);
+    text-decoration: none;
+}
+.hover:hover{
+    color:rgb(24, 118, 241);
+    cursor: pointer;
+    text-decoration: underline;
+}
+hr{
+border: 1px blue solid;
+border-color: rgb(105, 134, 189);
+}
+.header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.header h1{
+    margin: 0;
+}
